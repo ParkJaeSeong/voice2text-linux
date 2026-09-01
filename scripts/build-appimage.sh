@@ -22,6 +22,7 @@ if [[ ! -x "$VENV/bin/python" ]]; then
 fi
 "$VENV/bin/pip" install --upgrade pip
 "$VENV/bin/pip" install "$PROJECT_ROOT[gui,appimage-build]"
+export PATH="$VENV/bin:$PATH"
 command -v "$VENV/bin/pyside6-deploy" >/dev/null || {
     echo "pyside6-deploy is unavailable in the build environment" >&2
     exit 1
@@ -45,17 +46,17 @@ fi
 APPDIR="$WORKDIR/AppDir"
 mkdir -p \
     "$APPDIR/usr/bin" \
-    "$APPDIR/usr/plugins" \
+    "$APPDIR/usr/plugins/platforms" \
     "$APPDIR/usr/share/applications" \
     "$APPDIR/usr/share/icons/hicolor/scalable/apps"
 cp -a "$DIST_DIR/." "$APPDIR/usr/bin/"
 mv "$APPDIR/usr/bin/appimage_entry.bin" "$APPDIR/usr/bin/voice2text"
-PLUGIN_DIR="$(find "$APPDIR/usr/bin" -type d -path '*/Qt/plugins' -print -quit)"
+PLUGIN_DIR="$(find "$APPDIR/usr/bin" -type d -path '*/qt-plugins' -print -quit)"
 if [[ -z "$PLUGIN_DIR" || ! -f "$PLUGIN_DIR/platforms/libqxcb.so" ]]; then
     echo "The required Qt xcb platform plugin was not deployed" >&2
     exit 1
 fi
-cp -a "$PLUGIN_DIR/." "$APPDIR/usr/plugins/"
+install -m 0644 "$PLUGIN_DIR/platforms/libqxcb.so" "$APPDIR/usr/plugins/platforms/libqxcb.so"
 rm -rf "$PLUGIN_DIR"
 install -m 0755 "$PROJECT_ROOT/packaging/AppRun" "$APPDIR/AppRun"
 install -m 0644 "$PROJECT_ROOT/packaging/voice2text.desktop" "$APPDIR/voice2text.desktop"

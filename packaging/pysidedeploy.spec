@@ -7,7 +7,7 @@ icon = packaging/voice2text.svg
 
 [python]
 python_path =
-packages = Nuitka>=2.7,<3
+packages = Nuitka==2.8.10
 
 [qt]
 modules = Core,Gui,Widgets

@@ -19,9 +19,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
-gui = ["PySide6>=6.7"]
+gui = ["PySide6_Essentials>=6.7,<7"]
 qwen = ["qwen-asr>=0.1.0"]
-appimage-build = ["PySide6>=6.7,<7", "Nuitka>=2.7,<3"]
+appimage-build = ["Nuitka>=2.7,<3"]
 
 [project.scripts]
 voice2text = "voice2text_linux.app:main"
