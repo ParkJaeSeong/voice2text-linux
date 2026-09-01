@@ -3,7 +3,10 @@ from __future__ import annotations
 import argparse
 import sys
 import threading
+import time
 from collections.abc import Callable
+
+import numpy as np
 from .config import Config, load_config, save_config
 from .paste import PasteError, paste_text
 
@@ -36,8 +39,14 @@ class Voice2TextApp:
     def on_release(self) -> None:
         if self.recorder.recording:
             audio = self.recorder.stop()
+            duration = audio.size / self.recorder.sample_rate
+            peak = float(np.abs(audio).max()) if audio.size else 0.0
             if audio.size < self.recorder.sample_rate // 4:
                 self.status("녹음이 너무 짧아 취소했습니다.")
+                return
+            self.status(f"녹음 완료 — {duration:.1f}초, 입력 레벨 {peak:.3f}")
+            if peak < 0.005:
+                self.status("입력 레벨이 너무 낮습니다. 마이크·입력 볼륨을 확인하세요.")
                 return
             self._busy = True
             threading.Thread(target=self._transcribe_and_paste, args=(audio,), daemon=True).start()
@@ -71,6 +80,7 @@ def main() -> None:
     parser.add_argument("--list-devices", action="store_true", help="list microphone devices and exit")
     parser.add_argument("--init-config", action="store_true", help="write the default config and exit")
     parser.add_argument("--daemon", action="store_true", help="run without the graphical tray")
+    parser.add_argument("--diagnose", action="store_true", help="record five seconds and print audio/model diagnostics")
     args = parser.parse_args()
     if args.list_devices:
         import sounddevice as sd
@@ -84,6 +94,9 @@ def main() -> None:
         save_config(config)
         print("설정 파일을 만들었습니다: ~/.config/voice2text/config.json")
         return
+    if args.diagnose:
+        diagnose(config)
+        return
     if args.daemon:
         Voice2TextApp(config).run()
         return
@@ -92,6 +105,23 @@ def main() -> None:
     except ImportError as error:
         raise SystemExit("GUI에는 `pip install -e '.[gui]'` 설치가 필요합니다. 터미널 모드는 --daemon을 사용하세요.") from error
     run_gui(config)
+
+
+def diagnose(config: Config) -> None:
+    """Safely test recording and transcription without pasting into another app."""
+    app = Voice2TextApp(config)
+    print("진단 녹음을 시작합니다. 지금부터 5초간 말하세요.", flush=True)
+    app.recorder.start()
+    time.sleep(5)
+    audio = app.recorder.stop()
+    peak = float(np.abs(audio).max()) if audio.size else 0.0
+    rms = float(np.sqrt(np.mean(audio**2))) if audio.size else 0.0
+    print(f"녹음: {audio.size / app.recorder.sample_rate:.1f}초, peak={peak:.4f}, rms={rms:.4f}", flush=True)
+    if peak < 0.005:
+        raise SystemExit("입력 레벨이 너무 낮습니다. OS 마이크 설정과 입력 장치를 확인하세요.")
+    print(f"{config.engine} 모델 변환 중…", flush=True)
+    text = app.transcriber.transcribe(audio, config.language)
+    print(f"결과: {text or '(인식된 텍스트 없음)'}", flush=True)
 
 
 if __name__ == "__main__":
