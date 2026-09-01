@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Voice2Text
+Comment=로컬 AI 음성 받아쓰기
+Exec=voice2text
+Icon=voice2text
+Terminal=false
+Categories=Utility;AudioVideo;
+StartupNotify=true
