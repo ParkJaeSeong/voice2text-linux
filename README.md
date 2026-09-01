@@ -4,6 +4,23 @@ macOS 버전의 동작을 Linux로 옮긴 개인용 로컬 받아쓰기 앱입�
 
 현재는 **X11을 정식 지원**합니다. 전역 단축키는 X11 키 grab으로 처리하므로 `F8`이 대상 앱에 전달되지 않습니다. GNOME Wayland는 보안 설계상 일반 앱이 전역 키 입력과 다른 앱의 커서 입력을 제어할 수 없어 아직 지원하지 않습니다.
 
+## AppImage로 실행
+
+GitHub Releases에서 `Voice2Text-x86_64.AppImage`를 내려받아 실행 권한을 준 뒤 시작합니다. AppImage에는 프로그램과 필요한 최소 Qt 런타임만 들어 있으며, Whisper와 Qwen 음성 모델은 포함하지 않습니다. 선택한 모델은 처음 사용할 때 사용자 캐시에 다운로드됩니다.
+
+```bash
+chmod +x Voice2Text-x86_64.AppImage
+./Voice2Text-x86_64.AppImage
+```
+
+Ubuntu 24.04에서 AppImage가 FUSE 오류로 실행되지 않으면 호환 런타임을 설치하세요.
+
+```bash
+sudo apt install libfuse2t64
+```
+
+FUSE를 설치할 수 없는 환경에서는 `./Voice2Text-x86_64.AppImage --appimage-extract-and-run`으로 실행할 수 있습니다. AppImage는 X11 세션과 시스템의 PipeWire/ALSA 오디오 스택을 사용합니다.
+
 ## 사용 방식
 
 - `F8` 누르기: 녹음 시작
