@@ -4,7 +4,7 @@
 
 **Goal:** Build a model-free x86_64 AppImage for the Voice2Text X11 GUI.
 
-**Architecture:** A dedicated Python entry point will be frozen with `pyside6-deploy`/Nuitka so only the Qt modules reachable from the tray GUI are collected. A shell build script will create an AppDir around that executable and use `linuxdeploy`/`appimagetool` to create the AppImage. Model files remain exclusively in the user's Hugging Face cache.
+**Architecture:** A dedicated Python entry point will be frozen with `pyside6-deploy`/Nuitka so only the Qt modules reachable from the tray GUI are collected. A shell build script will create an AppDir around that executable and use `appimagetool` to create the AppImage. Model files remain exclusively in the user's Hugging Face cache.
 
 **Tech Stack:** Python 3.12, PySide6, pyside6-deploy, Nuitka, linuxdeploy, appimagetool, GitHub Actions.
 

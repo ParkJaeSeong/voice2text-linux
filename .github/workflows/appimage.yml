@@ -27,21 +27,16 @@ jobs:
       - name: Install application build dependencies
         run: python -m pip install '.[gui,appimage-build]'
 
-      - name: Download and extract AppImage build tools
+      - name: Download and extract AppImage build tool
         run: |
           mkdir -p "$RUNNER_TEMP/appimage-tools"
-          curl -L --fail --retry 3 -o "$RUNNER_TEMP/linuxdeploy.AppImage" https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
           curl -L --fail --retry 3 -o "$RUNNER_TEMP/appimagetool.AppImage" https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
-          chmod +x "$RUNNER_TEMP/linuxdeploy.AppImage" "$RUNNER_TEMP/appimagetool.AppImage"
-          (cd "$RUNNER_TEMP/appimage-tools" && "$RUNNER_TEMP/linuxdeploy.AppImage" --appimage-extract)
-          mv "$RUNNER_TEMP/appimage-tools/squashfs-root" "$RUNNER_TEMP/linuxdeploy"
-          mkdir -p "$RUNNER_TEMP/appimage-tools"
+          chmod +x "$RUNNER_TEMP/appimagetool.AppImage"
           (cd "$RUNNER_TEMP/appimage-tools" && "$RUNNER_TEMP/appimagetool.AppImage" --appimage-extract)
           mv "$RUNNER_TEMP/appimage-tools/squashfs-root" "$RUNNER_TEMP/appimagetool"
 
       - name: Build AppImage
         env:
-          LINUXDEPLOY: ${{ runner.temp }}/linuxdeploy/AppRun
           APPIMAGETOOL: ${{ runner.temp }}/appimagetool/AppRun
         run: scripts/build-appimage.sh
 

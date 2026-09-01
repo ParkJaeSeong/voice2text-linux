@@ -6,10 +6,9 @@ PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORKDIR="${APPIMAGE_WORKDIR:-$PROJECT_ROOT/.build/appimage}"
 OUTPUT_DIR="${APPIMAGE_OUTPUT_DIR:-$PROJECT_ROOT/dist}"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
-LINUXDEPLOY="${LINUXDEPLOY:-linuxdeploy}"
 APPIMAGETOOL="${APPIMAGETOOL:-appimagetool}"
 
-for tool in "$PYTHON_BIN" "$LINUXDEPLOY" "$APPIMAGETOOL"; do
+for tool in "$PYTHON_BIN" "$APPIMAGETOOL"; do
     command -v "$tool" >/dev/null || {
         echo "Required build tool not found: $tool" >&2
         exit 1
@@ -69,7 +68,6 @@ if find "$APPDIR" \( -path '*huggingface*' -o -path '*models--*' \) -print -quit
     exit 1
 fi
 
-"$LINUXDEPLOY" --appdir "$APPDIR" --desktop-file "$APPDIR/voice2text.desktop" --icon-file "$APPDIR/voice2text.svg"
 ARCH=x86_64 "$APPIMAGETOOL" "$APPDIR" "$OUTPUT_DIR/Voice2Text-x86_64.AppImage"
 ARTIFACT="$OUTPUT_DIR/Voice2Text-x86_64.AppImage"
 MAX_BYTES=$((700 * 1024 * 1024))

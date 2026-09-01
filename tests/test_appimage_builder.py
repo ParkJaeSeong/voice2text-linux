@@ -1,12 +1,12 @@
 from pathlib import Path
 
 
-def test_builder_excludes_model_directories_and_uses_qt_deployer():
+def test_builder_excludes_model_directories_and_uses_direct_appimage_tooling():
     text = Path("scripts/build-appimage.sh").read_text()
 
     assert "pyside6-deploy" in text
-    assert "linuxdeploy" in text
     assert "appimagetool" in text
+    assert "linuxdeploy" not in text
     assert ".cache/huggingface" not in text
     assert "Qwen" not in text
 

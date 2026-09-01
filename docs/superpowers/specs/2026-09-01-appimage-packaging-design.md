@@ -28,7 +28,7 @@ installation error remains the behavior.
    only the imported Qt modules and required platform plugin.
 3. Construct an AppDir with a desktop entry, icon, and launcher that sets Qt
    plugin paths relative to the mounted AppImage.
-4. Use `linuxdeploy` and `appimagetool` to emit
+4. Use `appimagetool` to emit
    `dist/Voice2Text-x86_64.AppImage`.
 5. Inspect the AppImage contents and run a smoke test with a temporary config
    directory. The build must reject accidental model-cache inclusion.
